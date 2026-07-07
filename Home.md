@@ -1,1 +1,6 @@
-Welcome to the qq-maid-bot wiki!
+# qq-maid-bot Wiki
+
+## 页面
+
+* [使用说明](使用说明)
+* [安装手册](安装手册)
