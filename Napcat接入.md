@@ -3,7 +3,7 @@
 
 我们先说清楚一个前提：NapCat 是你在自己机器上跑的 QQ 协议端，负责登录 QQ、收发消息；小女仆是“大脑”，负责理解你说什么并生成回复。两者之间用 **OneBot 11 反向 WebSocket** 连起来——也就是 NapCat 主动连过来，小女仆被动等连接。
 
-> 这篇是**使用手册**，只讲怎么配、怎么用、出问题怎么查。想了解内部实现边界的开发者，请看 [开发边界](../DEVELOPMENT.md) 和 [Gateway 模块说明](../../qq-maid-gateway-rs/README.md)。
+> 这篇只讲 NapCat 与 OneBot 11 怎么配、怎么用、出问题怎么查。小女仆本身的安装、模型配置和基础使用请先看 [安装手册](安装手册) 与 [使用说明](使用说明)；开发者可继续看 [开发维护文档](开发维护文档) 和 [Gateway 模块说明](https://github.com/kuliantnt/qq-maid-bot/blob/master/qq-maid-gateway-rs/README.md)。
 
 ## 当前能做什么、不能做什么
 
@@ -12,31 +12,28 @@
 **能：**
 
 - 通过 NapCat 走 QQ 私聊和群聊跟小女仆聊天、跑 `/todo`、`/help` 等命令
-- 群里要 `@` 她她才回；私聊直接说就行
-- 收到的是纯文本回复
+- 群里要 `@` 她才回；引用当前进程内还能命中的机器人消息也可以免 `@` 继续追问，私聊直接说就行
+- 接收有序的文本、图片、文件和未知消息段；安全的远程图片可以进入图片理解，文件和不可读媒体会生成摘要，但不会解析文件正文
+- 回复和主动推送使用纯文本
 - 待办每日提醒、RSS 推送能发到 QQ 私聊或群
 
 **暂不能：**
 
 - 一个小女仆进程同时连接多个 QQ 账号（要多个账号得多开进程）
-- 发图片、引用、`@` 别人等富媒体回复（收到只会以纯文本发出）
-- 群里不 `@` 也响应（哪怕你发 `/todo`，群里也得先 `@`）
+- 发图片、文件、Markdown、平台原生引用、`@` 消息段、流式输出或其他富媒体回复
+- 普通群消息不 `@` 也响应（引用她在当前进程中发出的可命中消息除外；直接发 `/todo` 仍需先 `@`）
 - 正向 WebSocket、HTTP 上报这些别的连接方式
-
-## 准备工作
-
-在开始之前，确认这几点都好了：
-
-1. **小女仆已经能跑**。按 [部署说明](../../runtime/README.md) 构建出 `runtime/qq-maid-bot`，并且能 `./botctl.sh start` 启动。
-2. **至少配好一个 AI 模型**。在 `runtime/config/.env` 里填好 `OPENAI_API_KEY`（或其它你用的 Provider Key）和模型路由，否则就算连上了她也“说不出话”。
-3. **NapCat 已经装好并登录 QQ**。NapCat 的安装和登录请看它的官方文档：
-   - [基础配置](https://doc.napneko.icu/config/basic)
-   - [WebSocket 配置](https://napneko-napcatqq.mintlify.app/api/network/websocket)（含反向 WebSocket 客户端说明）
-4. **想一个好记又够长的连接口令**。这就是下面的“Token”，两边要填一模一样的值，相当于它俩对暗号。随便拿个密码生成器生成一串，比如 32 位随机字符。**别用你 QQ 密码、别复用别的服务的密钥。**
 
 ## 第一步：让小女仆打开 OneBot 11 入口
 
-打开 `runtime/config/.env`，找到 OneBot 11 那一段，按下面的样子改：
+先找到实际使用的 `config/.env`：
+
+- Linux 一键安装：运行 `qbot config path`。
+- Windows 一键安装：运行 `& "$HOME\qq-maid-bot\qbot.cmd" config path`。
+- 手动 Release：使用发布包内的 `config/.env`。
+- 源码部署：使用 `runtime/config/.env`。
+
+打开这个文件，找到 OneBot 11 那一段，按下面的样子改：
 
 ```env
 ONEBOT11_ENABLED=true
@@ -56,13 +53,23 @@ ONEBOT11_MAX_MESSAGE_BYTES=1048576
 
 如果你只想用 QQ 聊天入口、不接 QQ 官方机器人，把 `QQ_BOT_APP_ID` / `QQ_BOT_APP_SECRET` 留空、`QQ_BOT_ENABLED=false` 就行，官方那套不会启动。
 
-改完保存，启动（或重启）小女仆：
+改完保存，启动（或重启）小女仆。Linux 一键安装执行：
 
 ```bash
-cd runtime
-./botctl.sh restart
-./botctl.sh status
+qbot restart
+qbot status
+qbot log
 ```
+
+Windows 一键安装在 PowerShell 中执行：
+
+```powershell
+& "$HOME\qq-maid-bot\qbot.cmd" restart
+& "$HOME\qq-maid-bot\qbot.cmd" status
+& "$HOME\qq-maid-bot\qbot.cmd" logs
+```
+
+手动 Release 或源码部署则继续使用运行目录里的 `botctl.sh` / `botctl.cmd`。
 
 看到日志里有这么一行，就说明入口已经开了：
 
@@ -108,16 +115,27 @@ NapCat 启动后会在日志里打印一行 WebUI 入口，长这样：
 两边都配好后，这样验证：
 
 - 小女仆的日志里出现 `OneBot 11 client connected`，就说明握手成功了。
-- 浏览器访问 `http://127.0.0.1:8787/ping`（或者 `./botctl.sh status`），能看到 OneBot 状态是已连接、还显示了（脱敏后的）QQ 号。
+- 在 QQ 私聊中发送 `/ping all`，或打开已启用的只读管理面板 `http://127.0.0.1:8787/console/`，可以看到 OneBot 已连接和脱敏后的账号信息。也可以先用 `qbot status` / `qbot.cmd status` 确认进程正常。
 - NapCat 那边一般也有“已连接”的提示。
 
-接着用另一个 QQ 给这个机器人发一句私聊“你好”，看女仆是不是回话。群里则要 `@` 她再说话。
+接着用另一个 QQ 给这个机器人发一句私聊“你好”，看女仆是不是回话。群里第一次对话先 `@` 她，后续也可以引用当前进程内仍可命中的机器人消息继续追问。
 
 ## 群里怎么才会回
 
 - **私聊**：直接发，她就会处理并回复。
-- **群聊**：只有消息里 `@` 了她（@ 的是这个登录的 QQ 号本身），她才会接。不 `@` 的话哪怕你发 `/todo` 她也不会动。这条跟 QQ 官方入口不一样，特意说一下。
+- **群聊**：普通消息需要 `@` 她（@ 的是这个登录的 QQ 号本身）才会接；直接发 `/todo` 也需要先 `@`。
+- **引用追问**：引用当前进程运行期间由她发出、且仍能被 ref_index 命中的消息时，可以不 `@` 继续追问。ref_index 是进程内缓存；重启后引用旧消息会安全 miss，不会误触发机器人。
 - `@` 她的这一下只用来“敲门”，不会把 `@女仆` 这几个字混进她真正看到的正文里；你消息里 `@` 了别人，那个 `@` 也只会作为“提到了谁”的结构信息保留，不会污染正文。
+
+## 验证范围与证据
+
+这里把“自动化测过”和“真实环境用过”分开记录，避免把协议推断写成兼容结论：
+
+| 对象 | 证据等级 | 当前结论 |
+| --- | --- | --- |
+| NapCat | 维护者实机验证 | 已在真实 NapCat 环境完成验证；现有记录未提供逐项人工测试结果，因此不扩写未经记录的细节 |
+| fake OneBot | 自动化集成测试 | 覆盖私聊、群聊 `@`、引用机器人免 `@`、引用其他成员不误触发、媒体降级、文本回复、主动推送和连接异常边界 |
+| 其他 OneBot 11 实现 | 未验证 | 不声明实机兼容；当前协议范围仅为反向 WebSocket 和 Array 消息格式 |
 
 ## 几个常见场景
 
@@ -154,7 +172,7 @@ NapCat 启动后会在日志里打印一行 WebUI 入口，长这样：
 | 刚连上很快就被踢，日志说 `self_id report timed out` | NapCat 登录态可能有问题，没发任何事件；或者把 `ONEBOT11_REQUEST_TIMEOUT_MS` 调大一点再试 |
 | 日志说 `different self_id is not allowed` | 这个进程已经被另一个 QQ 号占座了。要么重启女仆进程重新认号，要么确认是不是有多个 NapCat 账号连到了同一个端口 |
 | 群里 `@` 了也不回 | 确认你 `@` 的就是这个登录的 QQ 号、不是别人；确认模型可用（`/ping` 看健康）；看日志有没有 `group_not_triggered`（说明那条消息没被判定为 `@` 她） |
-| 群里发 `/todo` 没反应 | 群里必须先 `@` 她。私聊则可以直接发命令 |
+| 群里发 `/todo` 没反应 | 普通群命令必须先 `@` 她；只有引用当前进程内仍可命中的机器人消息时才能免 `@` 继续追问。私聊可以直接发命令 |
 | 私聊有反应但她不回话 | 大概率是模型没配好。查 `/ping` 和运行日志里的 Core/LLM 报错，常见是 `OPENAI_API_KEY` 没填、或模型路由指到了没配 Key 的 provider |
 | 机器人好像在自言自语无限循环 | 正常不会发生——她自己的消息和 `message_sent` 事件都会被过滤掉。真出现了，先确认 NapCat 是不是正常上报了 `post_type=message_sent`，以及“上报自身消息”是不是误开了 |
 | 待办/RSS 推送提示账号未连接 | 推送目标里指定的女仆账号和你连上的 QQ 号对不上，或者 NapCat 已经断开。`/ping` 能看到最近的断开原因 |
@@ -170,7 +188,9 @@ NapCat 启动后会在日志里打印一行 WebUI 入口，长这样：
 以下能力这篇**不**覆盖，是后续会逐步补的，现在配了也没有：
 
 - 正向 WebSocket、HTTP 上报等其它连接方式
-- 回复时带引用、`@`、图片
-- 群里不 `@` 也响应、特定群免 `@`
+- 回复时带平台原生引用、`@`、图片或文件
+- 普通群消息免 `@`、特定群免 `@`
 - 一个女仆同时连多个 QQ 账号
 - 群成员变动等通知类事件做业务
+
+想了解后续方向的开发者，可以查看仓库里的 [OneBot 11 设计任务](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/tasks/onebot11-connect.md)。
