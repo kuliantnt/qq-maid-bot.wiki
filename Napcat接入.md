@@ -24,6 +24,34 @@
 - 普通群消息不 `@` 也响应（引用她在当前进程中发出的可命中消息除外；直接发 `/todo` 仍需先 `@`）
 - 正向 WebSocket、HTTP 上报这些别的连接方式
 
+## 准备工作：安装并登录 NapCat
+
+小女仆本身的安装和模型配置按 [安装手册](安装手册) 完成。这里还需要安装 NapCat，并登录将作为机器人的 QQ 账号。
+
+### Windows
+
+当前最省事的是 NapCat 官方 Windows AMD64 一键包：
+
+1. 打开 [NapCatQQ Releases](https://github.com/NapNeko/NapCatQQ/releases/latest)，下载 `NapCat.Shell.Windows.OneKey.zip`。
+2. 解压后运行 `NapCatInstaller.exe`，等待自动配置完成。
+3. 进入生成的 `NapCat.XXXX.Shell` 目录，运行 `napcat.bat`。
+4. 从启动日志打开 WebUI 地址，按页面提示登录 QQ。
+
+这个一键包已经内置 QQ 和 NapCat，不需要另外安装 QQ。若机器不是 Windows AMD64，或希望使用已安装的最新版 QQ，可按 [NapCat 官方 Shell 安装说明](https://napneko.github.io/guide/boot/Shell) 选择 `NapCat.Shell.zip` 或其他安装方式。
+
+### Linux
+
+NapCat 官方 Installer 当前支持 Ubuntu 20+、Debian 10+ 和 CentOS 9。终端执行：
+
+```bash
+curl -o napcat.sh https://nclatest.znin.net/NapNeko/NapCat-Installer/main/script/install.sh
+bash napcat.sh --tui
+```
+
+在 TUI 中按提示选择安装方式、完成安装并登录 QQ。Docker、AppImage、Termux 和其他系统的安装入口见 [NapCat 官方 Shell 安装说明](https://napneko.github.io/guide/boot/Shell)。
+
+NapCat 启动后，日志会打印带随机 Token 的 WebUI 地址。确认浏览器能打开 WebUI、目标 QQ 已登录，并保持 NapCat 运行，再继续下面的小女仆配置。
+
 ## 第一步：让小女仆打开 OneBot 11 入口
 
 先找到实际使用的 `config/.env`：
