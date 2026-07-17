@@ -257,6 +257,20 @@ allowed_group_ids = ["填写平台稳定群 ID"]
 
 `codex`、`list`、`cancel`、`stop`、`kill`、`close` 都是保留名，写进 `[commands.<name>]` 会直接阻止启动。
 
+入口实际启动大概是这样：
+
+```text
+<program> exec --skip-git-repo-check --ephemeral --profile <profile> --sandbox <sandbox> --cd <working_directory> --color never -- <完整任务描述>
+```
+
+人话版：
+
+- `--skip-git-repo-check`：发布目录没 `.git` 也能跑
+- `--ephemeral`：这次任务不持久化 Codex session
+- 工作目录固定，聊天消息改不了
+- `workspace-write` 时，Codex/Node 的安装目录必须在工作区外
+- 任务超过 45 秒还在跑，会低频推“仍在运行”；结束前最多每 120 秒一条
+
 完整配置、NVM、非 Git 发布目录和排障，见 [用 `/ops codex` 跑长任务](ops-codex)。
 
 ## 配置字段速查

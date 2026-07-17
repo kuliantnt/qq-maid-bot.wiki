@@ -8,7 +8,7 @@
 /ops codex <你的任务描述>
 ```
 
-机器人会立刻回一个任务 ID，Codex 在固定工作目录和固定沙箱里异步干活，干完再把真实结果推回原会话。
+机器人会立刻回一个任务 ID，Codex 在固定工作目录和固定沙箱里异步干活。任务超过 45 秒还在跑时，会低频推送“仍在运行”；干完再把真实结果推回原会话。
 
 先泼两盆冷水：
 
@@ -34,9 +34,12 @@ codex exec --help
 ```
 
 NVM 版 Codex 经常靠 `/usr/bin/env node` 启动，而 systemd 服务的 `PATH` 往往不带 NVM。  
-好消息：`/ops codex` 会把固定 `program` 所在目录塞到 Codex 子进程 `PATH` 最前面。  
+好消息：`/ops codex` 会把**规范化后的**固定 `program` 父目录塞到 Codex 子进程 `PATH` 最前面。  
 只要 `node` 和 `codex` 在同一个 `bin` 目录，通常不用改机器人进程全局 `PATH`。  
 这只影响 Codex，不影响普通 `/ops` 固定命令。
+
+再多一句安全建议：Codex / Node 请装在工作区外面，比如独立的 NVM `versions/<node版本>/bin`。  
+用 `workspace-write` 时，配置加载会拒绝 `program` 父目录落在 `working_directory` 里面的写法，包括靠 `..` 或符号链接绕进去；路径关系搞不清时也会直接拒绝启动。
 
 ## 写配置
 
@@ -95,10 +98,11 @@ max_concurrent_tasks = 1
 发布目录常常没有 `.git`。入口固定会带：
 
 ```text
-codex exec --skip-git-repo-check
+codex exec --skip-git-repo-check --ephemeral
 ```
 
-所以没 Git 也能跑。这个参数**只**跳过 Git 仓库检查，不会放宽工作目录、profile 或沙箱。
+所以没 Git 也能跑，而且这次任务不会持久化 Codex session。  
+这两个参数**只**负责“跳过 Git 检查”和“不留 session”，不会放宽工作目录、profile 或沙箱。
 
 ## 重启后先自测
 
@@ -126,12 +130,23 @@ Codex 任务已受理
 任务结束后，你会收到成功、执行失败、超时、取消或启动失败这些**真实状态**。  
 模型嘴里说“成功了”不算数，以进程退出状态为准。
 
+长任务进度怎么推：
+
+- 45 秒内结束：不会多发过程通知
+- 超过 45 秒还在跑：先发第一条“仍在运行”
+- 之后最多每 120 秒一条
+- 进度里只有任务 ID、仍在运行、已运行时间、取消命令
+- **没有**原始 stdout/stderr、命令参数、任务描述或文件内容
+- 进度和最终结果用不同的 Outbox 去重键；任务一结束会停掉进度，并取消还没发出去的旧快照
+- Outbox 重试只重发已保存快照，不会重新执行 Codex
+
 补充几条体验细节：
 
 - Codex 正常跑时，进度、插件告警、工具日志常写到 stderr
 - **成功任务**只把最终 stdout 推到聊天
 - **失败 / 超时 / 取消**时，stderr 会落到权限受限的 `logs/ops/<任务ID>.log`，聊天只提示服务器日志路径
-- 写日志前会脱敏任务描述
+- 如果独立日志写失败，最终结果会直接附带一段脱敏、限长的 stderr 摘要，不会硬叫你去看一份空日志
+- 写日志前会做任务描述的字面脱敏
 - 普通 `/ops` 固定命令还是 stdout + stderr 原样回
 
 最终输出会走项目现有的 QQ 安全 Markdown 渲染：
@@ -190,6 +205,8 @@ codex --version
 logs/ops/<任务ID>.log
 ```
 
+如果独立日志写入失败，就看回执里那一段有限 stderr 摘要。
+
 常见原因：
 
 - Codex profile 不存在
@@ -215,9 +232,11 @@ Outbox 重试只重发已保存结果，**不会重新执行 Codex**。
 
 - 只给完全信任的管理员，优先私聊
 - `working_directory` 只指向你真的允许 Codex 读 / 写的目录
+- Codex / Node 装在工作区外；`workspace-write` 时 `program` 父目录不能落在工作区里
 - `sandbox` 不要配成 `danger-full-access`，框架也不接受
 - 任务描述里别塞 token、secret、API Key、真实用户 ID、群 ID、聊天记录
 - 任务描述始终作为 `--` 后的单个 argv 传递，不经 Shell；精确的 `-` 会被拒绝，避免触发 stdin 语义
+- 错误诊断会替换任务描述完整文本及其非空行的字面匹配，但识别不了转义、变形或模型改写后的敏感内容
 - Unix 上超时 / 取消会终止独立进程组；Windows 当前只保证干掉直接子进程
 
 ## 部署后建议验收一遍
