@@ -1,18 +1,19 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-21（v0.20.6）
+> 最后更新：2026-07-22（v0.21.0）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
-## v0.20.6 更新
+## v0.21.0 更新
 
-* 自然语言待办查询统一进入受控 Todo Tool Loop，支持状态、日期范围、关键词和周期类型组合筛选；`/todo` 等 slash 查询仍保留确定性路径。
-* 知识工具遇到上下文预算不足时会压缩工具结果并收尾，避免继续发起超出预算的工具调用。
-* 会话上下文的 Prompt Cache 前缀保持稳定，减少无关历史变化对缓存命中的影响。
+* **多平台部署主线**：同一二进制覆盖 QQ 官方、OneBot、微信入口，以及 Linux / Windows / Docker 部署路径。
+* **Docker / GHCR**：官方多架构镜像与 Compose 覆盖，默认不映射管理端口；测试环境可按 digest 部署与失败回滚。
+* **配置迁移与备份恢复**：`config migrate`、`backup create/verify/restore` 默认 dry-run，旧 dotenv 可保守导入。
+* **可选 Web 安装**：`qbot install --web false` 可关闭 `/console/`，仅用 CLI / 文件配置。
 
-本版本无数据库 migration 和必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥。
+本版本无必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥；Docker 部署另见仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) 与 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
 
-小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主入口是 QQ 官方机器人，并已支持 OneBot 11（NapCat）和微信服务号两种可选入口；不挑平台协议，只挑你需不需要把她养在自己机器上。
+小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主线是多入口、多部署路径：QQ 官方、OneBot 11（NapCat）和微信服务号共用同一进程，Release 包、源码与 Docker 共用同一套配置中心与运维 CLI。
 
 交流与答疑：[点击加入 QQ 群【雪主任的工坊】](https://qm.qq.com/q/iAZxBO66EE)
 
@@ -23,10 +24,12 @@
 | 第一次使用机器人 | [使用说明](使用说明) |
 | Linux 上一行装好一只机器人 | [安装手册](安装手册) |
 | Windows 上一行装好一只机器人 | [安装手册](安装手册) |
+| 用 Docker / GHCR 部署 | [安装手册](安装手册) · 仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) |
 | 自己部署一只 QQ 官方机器人 | [安装手册](安装手册) |
 | 自己部署一只 napcat 机器人 | [用 NapCat 接入小女仆](Napcat接入) |
 | 启用微信服务号文本入口 | [安装手册](安装手册) |
 | 启用部署管理控制台 / 首次向导 | [安装手册](安装手册) |
+| 配置迁移、备份恢复与安全升级 | [配置中心](配置中心) · 仓库 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md) |
 | 配置 Agent 模型路线与白名单 | [安装手册](安装手册) |
 | 了解配置中心、管理员认证与敏感值边界 | [配置中心](配置中心) |
 | 配置天气查询能力 | [和风天气配置](和风天气配置) |
@@ -49,7 +52,7 @@
 
 * [安装手册](安装手册)
 
-安装手册包含 Linux / Windows 一键安装、Release 包安装、源码构建、`config/.env` / `runtime.toml` / `agent.toml` 配置、配置中心与主密钥、部署管理员首次向导、QQ 官方、OneBot 11、微信服务号、Web 控制台、启动命令、日志、升级和排障。
+安装手册包含 Linux / Windows 一键安装、Docker / GHCR、Release 包安装、源码构建、可选 Web 安装、`config/.env` / `runtime.toml` / `agent.toml` 配置、配置中心与主密钥、部署管理员首次向导、QQ 官方、OneBot 11、微信服务号、备份恢复、启动命令、日志、升级和排障。
 
 QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空 `QQ_BOT_APP_ID` / `QQ_BOT_APP_SECRET` 即可，机器人不会尝试连接 QQ 官方 Gateway。
 
@@ -67,7 +70,7 @@ QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空
 
 这些页面用于补充安装手册里比较容易卡住的外部服务或专项配置。
 
-* [配置中心](配置中心)：`runtime.toml` / `agent.toml` 职责边界、部署管理员认证、`bootstrap.token`、敏感值加密与主密钥备份
+* [配置中心](配置中心)：`runtime.toml` / `agent.toml` 职责边界、部署管理员认证、`bootstrap.token`、敏感值加密、主密钥备份，以及 `config migrate` / `backup` CLI 入口
 * [和风天气配置](和风天气配置)
 * [用 NapCat 接入小女仆](Napcat接入)：OneBot 11 反向 WebSocket 接入 NapCat 的完整教程
 * [用 `/ops` 在 QQ 里做运维](ops运维命令)：管理员白名单、固定命令、botmon 注册和异步回执
@@ -87,9 +90,10 @@ QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空
 1. 普通使用者：先看 [使用说明](使用说明)，再按里面的新用户自测表试一遍。
 2. Linux 部署者：先看 [安装手册](安装手册) 的“Linux 一键安装”章节，跟着 `qbot deploy` 一步步装好；需要分段配置时再看后面的 Release 包与 `agent.toml` 章节。
 3. Windows 部署者：先看 [安装手册](安装手册) 的“Windows 一键安装”章节，用 PowerShell 安装原生控制脚本；不需要 Git Bash、MSYS2 或 Cygwin。
-4. 微信-only 或 OneBot-only 部署者：先按 [安装手册](安装手册) 把基础配置跑通，再按“微信服务号入口”章节或 [用 NapCat 接入小女仆](Napcat接入) 打开对应入口。
-5. 需要理解配置中心、部署管理员认证、敏感值加密或主密钥备份：看 [配置中心](配置中心)。
-6. 需要天气能力：部署前或部署后看 [和风天气配置](和风天气配置)，拿到 API KEY 和 API Host。
-7. 需要从 QQ 触发固定运维命令：看 [用 `/ops` 在 QQ 里做运维](ops运维命令)；要跑 Codex 长任务再看 [用 `/ops codex` 跑长任务](ops-codex)。
-8. 开发者：再看 [开发维护文档](开发维护文档)，确认模块边界、Agent Chat / Tool Loop 边界和检查命令。
-9. 要自己写 Tool / 插件：接着看 [插件开发](插件开发)，按最小 Tool 示例注册、配置白名单并补充测试。
+4. Docker 部署者：先看 [安装手册](安装手册) 的 Docker 章节与仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md)；升级回滚与恢复包边界见 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
+5. 微信-only 或 OneBot-only 部署者：先按 [安装手册](安装手册) 把基础配置跑通，再按“微信服务号入口”章节或 [用 NapCat 接入小女仆](Napcat接入) 打开对应入口。
+6. 需要理解配置中心、部署管理员认证、敏感值加密、主密钥备份或配置迁移：看 [配置中心](配置中心)。
+7. 需要天气能力：部署前或部署后看 [和风天气配置](和风天气配置)，拿到 API KEY 和 API Host。
+8. 需要从 QQ 触发固定运维命令：看 [用 `/ops` 在 QQ 里做运维](ops运维命令)；要跑 Codex 长任务再看 [用 `/ops codex` 跑长任务](ops-codex)。
+9. 开发者：再看 [开发维护文档](开发维护文档)，确认模块边界、Agent Chat / Tool Loop 边界和检查命令。
+10. 要自己写 Tool / 插件：接着看 [插件开发](插件开发)，按最小 Tool 示例注册、配置白名单并补充测试。
