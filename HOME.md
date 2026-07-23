@@ -1,14 +1,14 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-23（v0.21.1）
+> 最后更新：2026-07-23（v0.21.2）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
-## v0.21.1 更新
+## v0.21.2 更新
 
-* **群管理员 Todo**：群主或管理员可在群聊用 `/todo group` 查看本群未完成 Todo / 提醒，并用 `/todo group delete <编号>` 删除。
-* **Agent 配置示例模板**：Release 提供 `agent.example.toml`；首次启动从二进制内嵌模板生成活动 `config/agent.toml`，已有文件不会覆盖。
-* **提醒与发布门禁**：取消/删除带提醒的 Todo 时更可靠地终止已租约提醒；容器正式 Release 门禁竞态已收紧。
+* **`/ping` 显示主包版本**：诊断页展示根主包 `qq-maid-bot` 版本，不再误用 Gateway 子 crate 版本。
+* **Todo 成功验真**：模型声称已新增/已记录/已修改/已完成/已删除待办时，必须以真实 Todo 写工具结果为准；省略式请求如“明天开会”同样进入验真。
+* **工具状态与搜索结果**：自然语言状态提示更严格；同轮重复只读搜索只展示首次真实结果，缓存命中不再刷额外进度事件。
 
 本版本无必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥；Docker 部署另见仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) 与 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
 
