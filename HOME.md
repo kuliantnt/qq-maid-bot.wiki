@@ -1,15 +1,14 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-22（v0.21.0）
+> 最后更新：2026-07-23（v0.21.1）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
-## v0.21.0 更新
+## v0.21.1 更新
 
-* **多平台部署主线**：同一二进制覆盖 QQ 官方、OneBot、微信入口，以及 Linux / Windows / Docker 部署路径。
-* **Docker / GHCR**：官方多架构镜像与 Compose 覆盖，默认不映射管理端口；测试环境可按 digest 部署与失败回滚。
-* **配置迁移与备份恢复**：`config migrate`、`backup create/verify/restore` 默认 dry-run，旧 dotenv 可保守导入。
-* **可选 Web 安装**：`qbot install --web false` 可关闭 `/console/`，仅用 CLI / 文件配置。
+* **群管理员 Todo**：群主或管理员可在群聊用 `/todo group` 查看本群未完成 Todo / 提醒，并用 `/todo group delete <编号>` 删除。
+* **Agent 配置示例模板**：Release 提供 `agent.example.toml`；首次启动从二进制内嵌模板生成活动 `config/agent.toml`，已有文件不会覆盖。
+* **提醒与发布门禁**：取消/删除带提醒的 Todo 时更可靠地终止已租约提醒；容器正式 Release 门禁竞态已收紧。
 
 本版本无必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥；Docker 部署另见仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) 与 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
 
@@ -52,7 +51,7 @@
 
 * [安装手册](安装手册)
 
-安装手册包含 Linux / Windows 一键安装、Docker / GHCR、Release 包安装、源码构建、可选 Web 安装、`config/.env` / `runtime.toml` / `agent.toml` 配置、配置中心与主密钥、部署管理员首次向导、QQ 官方、OneBot 11、微信服务号、备份恢复、启动命令、日志、升级和排障。
+安装手册包含 Linux / Windows 一键安装、Docker / GHCR、Release 包安装、源码构建、可选 Web 安装、`config/.env` / `runtime.toml` / 活动 `agent.toml` 与示例 `agent.example.toml` 配置、配置中心与主密钥、部署管理员首次向导、QQ 官方、OneBot 11、微信服务号、备份恢复、启动命令、日志、升级和排障。
 
 QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空 `QQ_BOT_APP_ID` / `QQ_BOT_APP_SECRET` 即可，机器人不会尝试连接 QQ 官方 Gateway。
 
@@ -70,7 +69,7 @@ QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空
 
 这些页面用于补充安装手册里比较容易卡住的外部服务或专项配置。
 
-* [配置中心](配置中心)：`runtime.toml` / `agent.toml` 职责边界、部署管理员认证、`bootstrap.token`、敏感值加密、主密钥备份，以及 `config migrate` / `backup` CLI 入口
+* [配置中心](配置中心)：`runtime.toml` / 活动 `agent.toml` 与示例 `agent.example.toml` 职责边界、部署管理员认证、`bootstrap.token`、敏感值加密、主密钥备份，以及 `config migrate` / `backup` CLI 入口
 * [和风天气配置](和风天气配置)
 * [用 NapCat 接入小女仆](Napcat接入)：OneBot 11 反向 WebSocket 接入 NapCat 的完整教程
 * [用 `/ops` 在 QQ 里做运维](ops运维命令)：管理员白名单、固定命令、botmon 注册和异步回执
