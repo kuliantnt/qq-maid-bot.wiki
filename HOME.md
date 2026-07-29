@@ -1,16 +1,29 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-23（v0.21.2）
+> 最后更新：2026-07-29（v0.22.1）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
-## v0.21.2 更新
+## 22.x 版本线更新
 
-* **`/ping` 显示主包版本**：诊断页展示根主包 `qq-maid-bot` 版本，不再误用 Gateway 子 crate 版本。
-* **Todo 成功验真**：模型声称已新增/已记录/已修改/已完成/已删除待办时，必须以真实 Todo 写工具结果为准；省略式请求如“明天开会”同样进入验真。
-* **工具状态与搜索结果**：自然语言状态提示更严格；同轮重复只读搜索只展示首次真实结果，缓存命中不再刷额外进度事件。
+### v0.22.1
 
-本版本无必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥；Docker 部署另见仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) 与 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
+* **主动推送成员提醒**（[PR #603](https://github.com/kuliantnt/qq-maid-bot/pull/603)）：群聊个人 Todo 提醒会按实际归属成员生成提醒；QQ 官方使用 `<@user_id>`，OneBot 11 使用标准 `at` segment。私聊、无明确归属的群共享 Todo 不猜测成员，无效 OneBot 成员 ID 不会阻断正文。
+* **推送身份与安全边界**：成员 `user_id` 只用于成员提醒，机器人 `account_id` 只用于选择发送账号；历史通知 payload 没有 `mentions` 字段时仍按无提醒兼容读取。
+
+### v0.22.0
+
+* **QQ 语音回复与 Web 配置**（[PR #600](https://github.com/kuliantnt/qq-maid-bot/pull/600)、[PR #601](https://github.com/kuliantnt/qq-maid-bot/pull/601)）：QQ 官方私聊和群聊可按会话开启千问最终回复语音，TTS 默认关闭，失败时回退一次原始文字；控制台新增语音回复配置卡片。
+* **Provider 与运行边界**（[PR #598](https://github.com/kuliantnt/qq-maid-bot/pull/598)、[PR #595](https://github.com/kuliantnt/qq-maid-bot/pull/595)、[PR #597](https://github.com/kuliantnt/qq-maid-bot/pull/597)）：新增 OpenCode Zen / Go 配置，未知 Slash 命令确定性收口，知识库 embedding 按小批次索引并支持失败续跑。
+
+本版本线没有新增必需配置迁移。升级前仍请阅读 [安装手册](安装手册) 的升级章节，并备份配置、SQLite 数据库和主密钥；Docker 部署另见仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) 与 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
+
+### v0.21.3～v0.21.6
+
+* **v0.21.6**（[PR #589](https://github.com/kuliantnt/qq-maid-bot/pull/589)、[PR #590](https://github.com/kuliantnt/qq-maid-bot/pull/590)、[PR #591](https://github.com/kuliantnt/qq-maid-bot/pull/591)）：补充 `/todo daily status` 帮助，收紧长结果与空结果搜索语义，修复 `@全体成员` 误触发。
+* **v0.21.5**（[PR #587](https://github.com/kuliantnt/qq-maid-bot/pull/587)）：修复 QQ 群消息触发和 mention 正文污染，兼容稳定机器人身份与旧事件字段。
+* **v0.21.4**（[PR #582](https://github.com/kuliantnt/qq-maid-bot/pull/582)、[PR #584](https://github.com/kuliantnt/qq-maid-bot/pull/584)）：对齐 QQ API v2 引用、入站归一化、图片分片上传、消息去重和被动回复分段边界。
+* **v0.21.3**（[PR #579](https://github.com/kuliantnt/qq-maid-bot/pull/579)、[PR #580](https://github.com/kuliantnt/qq-maid-bot/pull/580)）：修复 `/ping` 主包版本注入、QQ 引用图文超时，并收敛工具领域边界。
 
 小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主线是多入口、多部署路径：QQ 官方、OneBot 11（NapCat）和微信服务号共用同一进程，Release 包、源码与 Docker 共用同一套配置中心与运维 CLI。
 
