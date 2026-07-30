@@ -1,10 +1,16 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-29（v0.22.1）
+> 最后更新：2026-07-30（v0.22.2）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
 ## 22.x 版本线更新
+
+### v0.22.2
+
+* **Todo 管理 API**（[PR #606](https://github.com/kuliantnt/qq-maid-bot/pull/606)）：部署管理员可通过受保护的全局 API 管理 QQ 官方、OneBot 11、微信入口的真实 Todo，并从可信 Todo / Session 目标取得不透明 `target_ref`；普通聊天的 owner/scope 语义不变，微信目标仍不支持主动提醒。
+* **QQ 一级图文引用与模型预算**（[PR #608](https://github.com/kuliantnt/qq-maid-bot/pull/608)）：直接引用的文字与图片顺序得到保留，嵌套历史媒体不再重复恢复；结构化图片 Base64 不再挤占完整文本预算，真实模型请求内容不变。
+* **群消息引用恢复**（[PR #609](https://github.com/kuliantnt/qq-maid-bot/pull/609)）：被群聊策略忽略的消息可通过轻量 RefIndex 观察支持后续引用，已下载媒体不再被低质量索引记录覆盖；成员详情补全默认关闭，临时 URL 与鉴权参数不进入索引。
 
 ### v0.22.1
 
