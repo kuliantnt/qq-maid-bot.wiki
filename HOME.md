@@ -1,10 +1,16 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-30（v0.22.2）
+> 最后更新：2026-07-31（v0.23.0）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
 小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主线是多入口、多部署路径：QQ 官方、OneBot 11（NapCat）和微信服务号共用同一进程，Release 包、源码与 Docker 共用同一套配置中心与运维 CLI。
+
+## v0.23.0 更新
+
+* **控制台用户数据**：独立前端可以通过受保护 API 读写当前部署管理员自己的颜色、背景文件列表和其他偏好，并上传、分页列出、读取和删除通用文件。文件 ID 与磁盘存储名由服务端生成，不使用原始文件名作为路径。
+* **自定义 Provider 路由**：自定义 `openai_compatible` / `openai_responses` Provider 复用统一图片请求；模型候选保留完整 `provider:model` 身份，`provider_native` 搜索也按 Provider 路由。Responses 上游认证 401/403 会允许候选链切换。
+* **升级提示**：本版本会自动执行 `console_user_data_schema_v1` SQLite migration。已有部署需要保留 `APP_DB_FILE` 父目录下的 `console-files/`，备份和恢复时连同文件内容一起保护；详细步骤见 [安装手册](安装手册) 与 [配置中心](配置中心)。
 
 交流与答疑：[点击加入 QQ 群【雪主任的工坊】](https://qm.qq.com/q/iAZxBO66EE)
 
@@ -20,6 +26,7 @@
 | 自己部署一只 napcat 机器人 | [用 NapCat 接入小女仆](Napcat接入) |
 | 启用微信服务号文本入口 | [安装手册](安装手册) |
 | 启用部署管理控制台 / 首次向导 | [安装手册](安装手册) |
+| 了解控制台用户偏好与文件接口 | [仓库 API 契约](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/development/console-user-data-api.md) |
 | 配置迁移、备份恢复与安全升级 | [配置中心](配置中心) · 仓库 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md) |
 | 配置 Agent 模型路线与白名单 | [安装手册](安装手册) |
 | 了解配置中心、管理员认证与敏感值边界 | [配置中心](配置中心) |
