@@ -1,10 +1,16 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-07-31（v0.23.1）
+> 最后更新：2026-07-31（v0.23.2）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
 小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主线是多入口、多部署路径：QQ 官方、OneBot 11（NapCat）和微信服务号共用同一进程，Release 包、源码与 Docker 共用同一套配置中心与运维 CLI。
+
+## v0.23.2 更新
+
+* **控制台合并收口**：控制台背景状态统一为服务端权威（新增 `background_mode` 服务端字段），补全 Todo 管理页面，默认不再展示背景图，嵌入背景资源约 14.4 MB → 0.5 MB；新增 `console_user_data_background_mode_v2` migration，旧库自动补齐列、历史偏好不丢数据。
+* **主题语义化**：控制台配色由三色预设重构为语义化主题 token 预设（console-dark / night-green / light），旧主题自动迁移；同步修复静态资源缓存、导航状态机、自动保存与 Secret 并发保存等问题。
+* **升级提示**：本版本仅新增 `console_user_data_background_mode_v2` migration（启动时自动执行），无必需配置迁移，升级前照常备份 `config/` 与 `APP_DB_FILE`。
 
 ## v0.23.1 更新
 
