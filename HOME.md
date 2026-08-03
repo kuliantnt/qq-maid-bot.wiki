@@ -41,7 +41,7 @@
 | 第一次使用机器人 | [使用说明](使用说明) |
 | Linux 上一行装好一只机器人 | [安装手册](安装手册) |
 | Windows 上一行装好一只机器人 | [安装手册](安装手册) |
-| 用 Docker / GHCR 部署 | [安装手册](安装手册) · 仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) |
+| 用 Docker / GHCR 部署 | [安装手册](安装手册) · [Docker 部署](Docker) · 仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md) |
 | 自己部署一只 QQ 官方机器人 | [安装手册](安装手册) |
 | 自己部署一只 napcat 机器人 | [用 NapCat 接入小女仆](Napcat接入) |
 | 启用微信服务号文本入口 | [安装手册](安装手册) |
@@ -108,7 +108,7 @@ QQ 官方入口是可选绑定：只想用 NapCat 或微信服务号时，留空
 1. 普通使用者：先看 [使用说明](使用说明)，再按里面的新用户自测表试一遍。
 2. Linux 部署者：先看 [安装手册](安装手册) 的“Linux 一键安装”章节，跟着 `qbot deploy` 一步步装好；需要分段配置时再看后面的 Release 包与 `agent.toml` 章节。
 3. Windows 部署者：先看 [安装手册](安装手册) 的“Windows 一键安装”章节，用 PowerShell 安装原生控制脚本；不需要 Git Bash、MSYS2 或 Cygwin。
-4. Docker 部署者：先看 [安装手册](安装手册) 的 Docker 章节与仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md)；升级回滚与恢复包边界见 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
+4. Docker 部署者：先看 [安装手册](安装手册) 的 Docker 章节和 [Docker 部署](Docker)，再看仓库 [Docker 文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/docker.md)；升级回滚与恢复包边界见 [迁移备份文档](https://github.com/kuliantnt/qq-maid-bot/blob/master/docs/deployment/migration-backup.md)。
 5. 微信-only 或 OneBot-only 部署者：先按 [安装手册](安装手册) 把基础配置跑通，再按“微信服务号入口”章节或 [用 NapCat 接入小女仆](Napcat接入) 打开对应入口。
 6. 需要理解配置中心、部署管理员认证、敏感值加密、主密钥备份或配置迁移：看 [配置中心](配置中心)。
 7. 需要天气能力：部署前或部署后看 [和风天气配置](和风天气配置)，拿到 API KEY 和 API Host。
