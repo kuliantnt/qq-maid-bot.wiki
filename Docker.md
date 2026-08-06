@@ -1,5 +1,8 @@
 # Docker 部署
 
+> 只想把机器人跑起来、大部分配置在网页里完成？直接看 [Docker 部署 · 小白版](./Docker小白版)。本文保留完整细节（安全加固、多实例、自动部署与回滚）供维护者参考。
+
+
 Docker 构建和 Compose 配置集中在仓库的 `docker/` 目录：
 
 - `docker/Dockerfile`
