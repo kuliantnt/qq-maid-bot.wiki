@@ -1,10 +1,19 @@
 # 女仆机器人 Wiki
 
-> 最后更新：2026-08-30（v0.24.6）
+> 最后更新：2026-09-09（v0.25.0）
 
 这里是小女仆机器人项目的使用、安装和配置文档入口。
 
 小女仆是一个会聊天、会记事、会调用工具、能看图、能生图、能理解 QQ 语音转写，还会主动推送的轻量自托管 AI Agent 机器人。当前主线是多入口、多部署路径：QQ 官方、OneBot 11（NapCat）和微信服务号共用同一进程，Release 包、源码与 Docker 共用同一套配置中心与运维 CLI。
+
+## v0.25.0 更新
+
+* **统一供应商管理**（PR #691）：Web Console 供应商页新增“＋ 新建供应商”弹窗，支持 OpenCode 三预设以及 OpenAI、DeepSeek、BigModel、Gemini 等受信模板，也支持自定义 Connection 的新建、编辑、启停与删除；自定义连接使用服务端生成的独立 Credential Slot，Secret 走认证加密存储与双 revision 校验。内置供应商可一键发起最小真实连接诊断，返回分阶段状态、耗时、HTTP 状态与脱敏分类，不返回上游正文。
+* **Effective Model Catalog 与本地模型覆盖**（PR #692）：程序内嵌 Models.dev 规范化快照作为模型信息事实源，可完全离线启动；支持 `config/models.json`（路径可用 `MODELS_CONFIG_FILE` 指定）本地追加、字段覆盖与 `enabled=false` 禁用，禁止覆盖 Base URL、auth、Credential、Adapter、Route、工具权限等敏感字段。
+* **模型发现与管理闭环**（PR #694）：供应商卡片新增“管理模型”，读取连接自身 `/models` 并与 Catalog 合并补全显示名、上下文窗口、最大输出、模态、价格、能力及逐字段 provenance；支持搜索、筛选、分批展示，通过受保护 metadata / override API 落盘，并可把 `provider:model-id` 直接追加进现有 Route（保留候选顺序）。
+* **DeepSeek Responses 接入**（PR #696）：新部署默认 DeepSeek 模型为 `deepseek-v4-flash`（Responses 协议）；旧 `deepseek-chat` / `deepseek-reasoner` 继续走 Chat Completions，协议选择在请求前完成，不根据 HTTP 错误切换。`provider_native` 搜索可通过 `deepseek:<model>` 使用原生 `web_search`；旧 Chat 模型在搜索前收到可操作的迁移提示。同时修复 Responses 流式搜索收到 `response.completed` 后等待 EOF 导致的卡死。
+* **Codex Radar 修复与并发优化**（PR #693）：适配新版效能接口，`/radar codex` 的模型 IQ 榜单重新显示 Astra；陈旧额度不再误报当前 5h 暂停状态；metrics 与社区评分并发请求，最坏等待从约 30 秒收敛到一个基础请求加一个可选请求的并行窗口。
+* **升级提示**：本版本不新增 SQLite migration、必填环境变量或运行时入口；`models.json` 为可选新文件，缺省时使用内嵌快照；停用或删除仍被 Route / 搜索引用的连接会被服务端拒绝并列出引用位置。升级前仍建议按常规备份 `config/`、`APP_DB_FILE` 和主密钥。详见 [配置中心](配置中心)。
 
 ## v0.24.6 更新
 
